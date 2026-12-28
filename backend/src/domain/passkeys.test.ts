@@ -518,3 +518,11 @@ test("remove: you cannot delete somebody else's passkey", async () => {
   await assert.rejects(() => new PasskeyService(repo, cfg).remove("parent-1", "theirs"));
   assert.ok(await repo.getWebAuthnCredential("theirs"));
 });
+
+test("registration offers only EdDSA, ES256 and RS256", async () => {
+  // The library's default also offers post-quantum keys where the runtime has
+  // them; a deployment without them could not verify such a passkey.
+  const svc = new PasskeyService(new MemoryStore(), cfg);
+  const options = await svc.registerOptions({ id: "parent-1", email: "p@example.com", displayName: "P" });
+  assert.deepEqual(options.pubKeyCredParams.map((p) => p.alg), [-8, -7, -257]);
+});
