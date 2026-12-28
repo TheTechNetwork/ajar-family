@@ -8,7 +8,7 @@ Full loop on one Windows 11 machine: backend + parent console + browser extensio
 + hardened service. **Each step has a test and the ✅ result to expect.** Do them
 in order. Times are rough.
 
-**Prereqs (from-source only):** Node 22, Go 1.24+, Chrome or Edge, a **standard
+**Prereqs (from-source only):** Node 22, Go 1.26+, Chrome or Edge, a **standard
 (non-admin) child account** for the real test (you can dry-run as admin).
 PowerShell as Admin for the service steps.
 

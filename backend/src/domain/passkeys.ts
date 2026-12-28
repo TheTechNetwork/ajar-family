@@ -26,6 +26,14 @@ import type { Repository } from "../store/repository.js";
 import type { WebAuthnCredential } from "./model.js";
 import { DomainError } from "./services.js";
 
+/**
+ * EdDSA, ES256, RS256. Set here because the library's own default now offers
+ * post-quantum keys first when the runtime has them. A parent whose passkey
+ * uses one is locked out by any deployment, rollback included, that cannot
+ * verify it.
+ */
+const PASSKEY_ALGORITHMS = [-8, -7, -257];
+
 /** How long a ceremony may stay open. A live browser conversation, not a link. */
 export const CHALLENGE_TTL_MS = 5 * 60_000;
 
@@ -87,6 +95,7 @@ export class PasskeyService {
       // that is an enterprise concern, and asking for it shows the user an extra
       // privacy prompt to gather something we would not act on.
       attestationType: "none",
+      supportedAlgorithmIDs: PASSKEY_ALGORITHMS,
       // Stops a parent silently registering the same key twice and thinking they
       // have two.
       excludeCredentials: existing.map((c) => ({ id: c.id })),
@@ -116,6 +125,7 @@ export class PasskeyService {
         expectedChallenge: challenge,
         expectedOrigin: this.cfg.origin,
         expectedRPID: this.cfg.rpId,
+        supportedAlgorithmIDs: PASSKEY_ALGORITHMS,
         requireUserVerification: false,
       });
     } catch (e) {
